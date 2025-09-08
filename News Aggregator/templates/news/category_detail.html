@@ -1,0 +1,270 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ category.name }} News - NewsAggregator{% endblock %}
+
+{% block meta_description %}Latest {{ category.name|lower }} news and updates. {{ category.description }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Sidebar -->
+    <div class="col-lg-3 mb-4">
+        <div class="sticky-top" style="top: 100px;">
+            <!-- Category Info -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <span class="me-2">{{ category.icon }}</span>{{ category.name }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">{{ category.description }}</p>
+                    <small class="text-muted">
+                        <i class="fas fa-newspaper me-1"></i>{{ page_obj.paginator.count }} article{{ page_obj.paginator.count|pluralize }}
+                    </small>
+                </div>
+            </div>
+
+            <!-- Other Categories -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-list me-2"></i>Other Categories</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        <a href="{% url 'news:home' %}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-globe me-2"></i>All News
+                        </a>
+                        {% for cat in categories %}
+                        {% if cat.slug != category.slug %}
+                        <a href="{% url 'news:category_detail' cat.slug %}" class="list-group-item list-group-item-action">
+                            <span class="me-2">{{ cat.icon }}</span>{{ cat.name }}
+                        </a>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="col-lg-9">
+        <!-- Category Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="display-6">
+                    <span class="me-2">{{ category.icon }}</span>{{ category.name }} News
+                </h1>
+                <p class="text-muted mb-0">{{ category.description }}</p>
+            </div>
+            
+            {% if user.is_authenticated %}
+            <div class="dropdown">
+                <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <i class="fas fa-ellipsis-v"></i>
+                </button>
+                <ul class="dropdown-menu">
+                    <li>
+                        <a class="dropdown-item" href="{% url 'news:preferences' %}">
+                            <i class="fas fa-heart me-2"></i>Add to Preferences
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item" href="{% url 'news:search' %}?category={{ category.slug }}">
+                            <i class="fas fa-search me-2"></i>Search in {{ category.name }}
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Articles Grid -->
+        {% if articles %}
+        <div class="row">
+            {% for article in articles %}
+            <div class="col-md-6 col-xl-4 mb-4">
+                <div class="card h-100 article-card">
+                    {% if article.image_url %}
+                    <img src="{{ article.image_url }}" class="card-img-top article-image" alt="{{ article.title }}" loading="lazy">
+                    {% else %}
+                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center article-image-placeholder">
+                        <span class="display-1">{{ category.icon }}</span>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="card-body d-flex flex-column">
+                        <!-- Source Badge -->
+                        {% if article.source %}
+                        <div class="mb-2">
+                            <span class="badge bg-secondary">
+                                {{ article.source.name }}
+                            </span>
+                        </div>
+                        {% endif %}
+
+                        <!-- Title -->
+                        <h5 class="card-title">
+                            <a href="{{ article.get_absolute_url }}" class="text-decoration-none">
+                                {{ article.title|truncatechars:80 }}
+                            </a>
+                        </h5>
+
+                        <!-- Summary -->
+                        {% if article.summary %}
+                        <p class="card-text text-muted flex-grow-1">
+                            {{ article.summary|truncatechars:120 }}
+                        </p>
+                        {% endif %}
+
+                        <!-- Article Meta -->
+                        <div class="card-footer bg-transparent mt-auto">
+                            <div class="row align-items-center">
+                                <div class="col">
+                                    <small class="text-muted">
+                                        {% if article.author %}
+                                        <i class="fas fa-user me-1"></i>{{ article.author|truncatechars:20 }}<br>
+                                        {% endif %}
+                                        <i class="far fa-clock me-1"></i>{{ article.published_at|timesince }} ago<br>
+                                        <i class="fas fa-eye me-1"></i>{{ article.views_count }} views
+                                    </small>
+                                </div>
+                                <div class="col-auto">
+                                    <!-- Save Article Button -->
+                                    {% if user.is_authenticated %}
+                                    <button class="btn btn-outline-primary btn-sm save-article-btn" 
+                                            data-article-id="{{ article.id }}" 
+                                            title="Save Article">
+                                        <i class="far fa-bookmark"></i>
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <nav aria-label="Category articles pagination">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page=1">
+                        <i class="fas fa-angle-double-left"></i>
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">
+                        <i class="fas fa-angle-left"></i>
+                    </a>
+                </li>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                <li class="page-item active">
+                    <span class="page-link">{{ num }}</span>
+                </li>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                </li>
+                {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">
+                        <i class="fas fa-angle-right"></i>
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">
+                        <i class="fas fa-angle-double-right"></i>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+
+        {% else %}
+        <!-- No Articles -->
+        <div class="text-center py-5">
+            <span class="display-1 text-muted mb-3 d-block">{{ category.icon }}</span>
+            <h3 class="text-muted">No {{ category.name|lower }} articles found</h3>
+            <p class="text-muted">
+                We don't have any articles in the {{ category.name|lower }} category yet. 
+                Check back later or browse other categories.
+            </p>
+            <div class="mt-4">
+                <a href="{% url 'news:home' %}" class="btn btn-primary me-2">
+                    <i class="fas fa-newspaper me-1"></i>Browse All News
+                </a>
+                {% if user.is_superuser %}
+                <a href="{% url 'news:refresh_news' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-sync me-1"></i>Fetch News
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Save article functionality
+    const saveButtons = document.querySelectorAll('.save-article-btn');
+    saveButtons.forEach(function(button) {
+        button.addEventListener('click', function() {
+            const articleId = this.getAttribute('data-article-id');
+            const icon = this.querySelector('i');
+            
+            fetch('{% url "news:toggle_save_article" %}', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: 'article_id=' + articleId
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    if (data.is_saved) {
+                        icon.className = 'fas fa-bookmark';
+                        this.classList.replace('btn-outline-primary', 'btn-primary');
+                    } else {
+                        icon.className = 'far fa-bookmark';
+                        this.classList.replace('btn-primary', 'btn-outline-primary');
+                    }
+                    
+                    // Show toast notification
+                    if (window.NewsAggregator && window.NewsAggregator.showToast) {
+                        window.NewsAggregator.showToast(data.message, 'success');
+                    }
+                } else {
+                    if (window.NewsAggregator && window.NewsAggregator.showToast) {
+                        window.NewsAggregator.showToast(data.message, 'error');
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                if (window.NewsAggregator && window.NewsAggregator.showToast) {
+                    window.NewsAggregator.showToast('An error occurred. Please try again.', 'error');
+                }
+            });
+        });
+    });
+});
+</script>
+{% endblock %}

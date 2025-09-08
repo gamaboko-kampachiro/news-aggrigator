@@ -1,0 +1,239 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Preferences - NewsAggregator{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <!-- Header -->
+        <div class="mb-4">
+            <h2><i class="fas fa-cog me-2 text-primary"></i>News Preferences</h2>
+            <p class="text-muted">Customize your news feed to match your interests and reading preferences.</p>
+        </div>
+
+        <!-- Preferences Form -->
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="row">
+                <!-- Preferred Categories -->
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-heart me-2"></i>Preferred Categories</h5>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text text-muted mb-3">Select categories you're most interested in:</p>
+                            {% for category in categories %}
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" name="categories" value="{{ category.id }}" 
+                                       id="category_{{ category.id }}"
+                                       {% if category in selected_categories %}checked{% endif %}>
+                                <label class="form-check-label" for="category_{{ category.id }}">
+                                    <span class="me-2">{{ category.icon }}</span>{{ category.name }}
+                                    <small class="text-muted d-block">{{ category.description }}</small>
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Keywords & Settings -->
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-key me-2"></i>Keywords & Settings</h5>
+                        </div>
+                        <div class="card-body">
+                            <!-- Keywords -->
+                            <div class="mb-3">
+                                <label for="keywords" class="form-label">
+                                    <i class="fas fa-search me-1"></i>Interest Keywords
+                                </label>
+                                <textarea class="form-control" id="keywords" name="keywords" rows="3" 
+                                          placeholder="Enter keywords separated by commas (e.g., artificial intelligence, climate change, cryptocurrency)">{{ user_pref.keywords }}</textarea>
+                                <div class="form-text">These keywords will help us find articles that match your interests.</div>
+                            </div>
+
+                            <!-- Articles per page -->
+                            <div class="mb-3">
+                                <label for="articles_per_page" class="form-label">
+                                    <i class="fas fa-list me-1"></i>Articles per Page
+                                </label>
+                                <select class="form-select" id="articles_per_page" name="articles_per_page">
+                                    <option value="10" {% if user_pref.articles_per_page == 10 %}selected{% endif %}>10 articles</option>
+                                    <option value="20" {% if user_pref.articles_per_page == 20 %}selected{% endif %}>20 articles</option>
+                                    <option value="30" {% if user_pref.articles_per_page == 30 %}selected{% endif %}>30 articles</option>
+                                    <option value="50" {% if user_pref.articles_per_page == 50 %}selected{% endif %}>50 articles</option>
+                                </select>
+                            </div>
+
+                            <!-- Dark Mode -->
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" id="dark_mode" name="dark_mode" 
+                                       {% if user_pref.dark_mode %}checked{% endif %}>
+                                <label class="form-check-label" for="dark_mode">
+                                    <i class="fas fa-moon me-1"></i>Enable Dark Mode
+                                </label>
+                            </div>
+
+                            <!-- Email Notifications -->
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="email_notifications" name="email_notifications" 
+                                       {% if user_pref.email_notifications %}checked{% endif %}>
+                                <label class="form-check-label" for="email_notifications">
+                                    <i class="fas fa-envelope me-1"></i>Email Notifications
+                                </label>
+                                <div class="form-text">Receive notifications about new articles in your preferred categories.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex justify-content-between align-items-center mt-4">
+                <a href="{% url 'users:dashboard' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Back to Dashboard
+                </a>
+                <div>
+                    <button type="button" class="btn btn-outline-warning me-2" onclick="resetToDefaults()">
+                        <i class="fas fa-undo me-1"></i>Reset to Defaults
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-1"></i>Save Preferences
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        <!-- Tips Card -->
+        <div class="card mt-5">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-lightbulb me-2"></i>Tips for Better Personalization</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <div class="text-center">
+                            <i class="fas fa-heart fa-2x text-danger mb-2"></i>
+                            <h6>Select Categories</h6>
+                            <p class="small text-muted">Choose 3-5 categories that you're most interested in for a focused feed.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="text-center">
+                            <i class="fas fa-bookmark fa-2x text-success mb-2"></i>
+                            <h6>Save Articles</h6>
+                            <p class="small text-muted">Save articles you enjoy to help us understand your preferences better.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="text-center">
+                            <i class="fas fa-search fa-2x text-info mb-2"></i>
+                            <h6>Use Keywords</h6>
+                            <p class="small text-muted">Add specific keywords to find articles on topics that matter to you.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Character counter for keywords
+    const keywordsTextarea = document.getElementById('keywords');
+    if (keywordsTextarea) {
+        const counter = document.createElement('small');
+        counter.className = 'text-muted';
+        keywordsTextarea.parentNode.appendChild(counter);
+        
+        function updateCounter() {
+            const count = keywordsTextarea.value.length;
+            counter.textContent = `${count}/500 characters`;
+            
+            if (count > 450) {
+                counter.className = 'text-warning';
+            } else if (count > 500) {
+                counter.className = 'text-danger';
+            } else {
+                counter.className = 'text-muted';
+            }
+        }
+        
+        keywordsTextarea.addEventListener('input', updateCounter);
+        updateCounter(); // Initial count
+    }
+
+    // Dark mode preview
+    const darkModeToggle = document.getElementById('dark_mode');
+    if (darkModeToggle) {
+        darkModeToggle.addEventListener('change', function() {
+            if (this.checked) {
+                document.body.classList.add('dark-mode');
+            } else {
+                document.body.classList.remove('dark-mode');
+            }
+        });
+    }
+
+    // Category selection helper
+    const categoryCheckboxes = document.querySelectorAll('input[name="categories"]');
+    const selectedCount = document.createElement('small');
+    selectedCount.className = 'text-info mt-2 d-block';
+    
+    if (categoryCheckboxes.length > 0) {
+        categoryCheckboxes[0].closest('.card-body').appendChild(selectedCount);
+        
+        function updateSelectedCount() {
+            const checked = document.querySelectorAll('input[name="categories"]:checked').length;
+            selectedCount.textContent = `${checked} categories selected`;
+            
+            if (checked === 0) {
+                selectedCount.textContent = 'No categories selected - you\'ll see all news';
+                selectedCount.className = 'text-warning mt-2 d-block';
+            } else if (checked > 5) {
+                selectedCount.textContent = `${checked} categories selected - consider selecting fewer for a more focused feed`;
+                selectedCount.className = 'text-warning mt-2 d-block';
+            } else {
+                selectedCount.textContent = `${checked} categories selected`;
+                selectedCount.className = 'text-info mt-2 d-block';
+            }
+        }
+        
+        categoryCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', updateSelectedCount);
+        });
+        
+        updateSelectedCount(); // Initial count
+    }
+});
+
+function resetToDefaults() {
+    if (confirm('Are you sure you want to reset all preferences to defaults? This action cannot be undone.')) {
+        // Uncheck all categories
+        document.querySelectorAll('input[name="categories"]').forEach(cb => cb.checked = false);
+        
+        // Clear keywords
+        document.getElementById('keywords').value = '';
+        
+        // Reset to default values
+        document.getElementById('articles_per_page').value = '20';
+        document.getElementById('dark_mode').checked = false;
+        document.getElementById('email_notifications').checked = true;
+        
+        // Remove dark mode class
+        document.body.classList.remove('dark-mode');
+        
+        // Update counters
+        document.dispatchEvent(new Event('input'));
+    }
+}
+</script>
+{% endblock %}

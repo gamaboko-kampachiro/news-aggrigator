@@ -1,0 +1,326 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Profile - {{ user.get_full_name|default:user.username }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <!-- Profile Header -->
+        <div class="card mb-4">
+            <div class="card-body text-center">
+                {% if user.userprofile.avatar %}
+                <img src="{{ user.userprofile.avatar.url }}" alt="{{ user.username }}" class="rounded-circle mb-3" width="120" height="120">
+                {% else %}
+                <i class="fas fa-user-circle fa-7x text-muted mb-3"></i>
+                {% endif %}
+                <h3>{{ user.get_full_name|default:user.username }}</h3>
+                <p class="text-muted">@{{ user.username }}</p>
+                {% if user.userprofile.bio %}
+                <p class="card-text">{{ user.userprofile.bio }}</p>
+                {% endif %}
+                
+                <div class="row text-center mt-3">
+                    <div class="col-4">
+                        <div class="border-end">
+                            <h5 class="mb-0">{{ user.date_joined|timesince }}</h5>
+                            <small class="text-muted">Member Since</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="border-end">
+                            <h5 class="mb-0">{{ user.savedarticle_set.count }}</h5>
+                            <small class="text-muted">Saved Articles</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <h5 class="mb-0">{{ user.readinghistory_set.count }}</h5>
+                        <small class="text-muted">Articles Read</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Form -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-edit me-2"></i>Edit Profile</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <!-- Personal Information -->
+                        <div class="col-md-6">
+                            <h6 class="text-primary mb-3"><i class="fas fa-user me-2"></i>Personal Information</h6>
+                            
+                            <div class="mb-3">
+                                <label for="{{ user_form.first_name.id_for_label }}" class="form-label">First Name</label>
+                                {{ user_form.first_name }}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="{{ user_form.last_name.id_for_label }}" class="form-label">Last Name</label>
+                                {{ user_form.last_name }}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="{{ user_form.email.id_for_label }}" class="form-label">Email Address</label>
+                                {{ user_form.email }}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.location.id_for_label }}" class="form-label">Location</label>
+                                {{ form.location }}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.birth_date.id_for_label }}" class="form-label">Birth Date</label>
+                                {{ form.birth_date }}
+                            </div>
+                        </div>
+                        
+                        <!-- Profile Details -->
+                        <div class="col-md-6">
+                            <h6 class="text-primary mb-3"><i class="fas fa-info-circle me-2"></i>Profile Details</h6>
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.avatar.id_for_label }}" class="form-label">Profile Picture</label>
+                                {{ form.avatar }}
+                                {% if user.userprofile.avatar %}
+                                <div class="mt-2">
+                                    <img src="{{ user.userprofile.avatar.url }}" alt="Current avatar" class="rounded" width="60" height="60">
+                                    <small class="text-muted d-block">Current profile picture</small>
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.bio.id_for_label }}" class="form-label">Bio</label>
+                                {{ form.bio }}
+                                <div class="form-text">Tell us a bit about yourself</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.website.id_for_label }}" class="form-label">Website</label>
+                                {{ form.website }}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <!-- Social Media Links -->
+                    <h6 class="text-primary mb-3"><i class="fab fa-twitter me-2"></i>Social Media</h6>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="{{ form.twitter.id_for_label }}" class="form-label">
+                                <i class="fab fa-twitter me-1"></i>Twitter
+                            </label>
+                            {{ form.twitter }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="{{ form.linkedin.id_for_label }}" class="form-label">
+                                <i class="fab fa-linkedin me-1"></i>LinkedIn
+                            </label>
+                            {{ form.linkedin }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="{{ form.github.id_for_label }}" class="form-label">
+                                <i class="fab fa-github me-1"></i>GitHub
+                            </label>
+                            {{ form.github }}
+                        </div>
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <!-- Notification Preferences -->
+                    <h6 class="text-primary mb-3"><i class="fas fa-bell me-2"></i>Notification Preferences</h6>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="form-check form-switch">
+                                {{ form.email_notifications }}
+                                <label class="form-check-label" for="{{ form.email_notifications.id_for_label }}">
+                                    Email Notifications
+                                </label>
+                                <div class="form-text">Receive email updates about new articles</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="form-check form-switch">
+                                {{ form.newsletter_subscription }}
+                                <label class="form-check-label" for="{{ form.newsletter_subscription.id_for_label }}">
+                                    Newsletter Subscription
+                                </label>
+                                <div class="form-text">Subscribe to our weekly newsletter</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="d-flex justify-content-between align-items-center mt-4">
+                        <a href="{% url 'users:dashboard' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-1"></i>Back to Dashboard
+                        </a>
+                        <div>
+                            <a href="{% url 'news:preferences' %}" class="btn btn-outline-info me-2">
+                                <i class="fas fa-cog me-1"></i>News Preferences
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-1"></i>Save Changes
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Account Security -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-shield-alt me-2"></i>Account Security</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <h6>Password</h6>
+                        <p class="text-muted">Keep your account secure with a strong password.</p>
+                        <button class="btn btn-outline-warning btn-sm">
+                            <i class="fas fa-key me-1"></i>Change Password
+                        </button>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <h6>Account Data</h6>
+                        <p class="text-muted">Download your account data or delete your account.</p>
+                        <div class="btn-group" role="group">
+                            <button class="btn btn-outline-info btn-sm">
+                                <i class="fas fa-download me-1"></i>Export Data
+                            </button>
+                            <button class="btn btn-outline-danger btn-sm">
+                                <i class="fas fa-trash me-1"></i>Delete Account
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Bio character counter
+    const bioTextarea = document.querySelector('textarea[name="bio"]');
+    if (bioTextarea) {
+        const counter = document.createElement('small');
+        counter.className = 'text-muted';
+        bioTextarea.parentNode.appendChild(counter);
+        
+        function updateBioCounter() {
+            const count = bioTextarea.value.length;
+            counter.textContent = `${count}/500 characters`;
+            
+            if (count > 450) {
+                counter.className = 'text-warning';
+            } else if (count > 500) {
+                counter.className = 'text-danger';
+            } else {
+                counter.className = 'text-muted';
+            }
+        }
+        
+        bioTextarea.addEventListener('input', updateBioCounter);
+        updateBioCounter();
+    }
+
+    // Profile picture preview
+    const avatarInput = document.querySelector('input[name="avatar"]');
+    if (avatarInput) {
+        avatarInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    // Create preview or update existing one
+                    let preview = document.getElementById('avatar-preview');
+                    if (!preview) {
+                        preview = document.createElement('img');
+                        preview.id = 'avatar-preview';
+                        preview.className = 'rounded mt-2';
+                        preview.width = 60;
+                        preview.height = 60;
+                        avatarInput.parentNode.appendChild(preview);
+                    }
+                    preview.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+
+    // Form validation
+    const form = document.querySelector('form');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            let isValid = true;
+            
+            // Email validation
+            const emailInput = document.querySelector('input[name="email"]');
+            if (emailInput && emailInput.value) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(emailInput.value)) {
+                    isValid = false;
+                    emailInput.classList.add('is-invalid');
+                } else {
+                    emailInput.classList.remove('is-invalid');
+                    emailInput.classList.add('is-valid');
+                }
+            }
+            
+            if (!isValid) {
+                e.preventDefault();
+                if (window.NewsAggregator && window.NewsAggregator.showToast) {
+                    window.NewsAggregator.showToast('Please correct the errors in the form.', 'error');
+                }
+            }
+        });
+    }
+
+    // Social media URL formatting
+    const twitterInput = document.querySelector('input[name="twitter"]');
+    const linkedinInput = document.querySelector('input[name="linkedin"]');
+    const githubInput = document.querySelector('input[name="github"]');
+    
+    if (twitterInput) {
+        twitterInput.addEventListener('blur', function() {
+            let value = this.value.trim();
+            if (value && !value.startsWith('@') && !value.includes('twitter.com')) {
+                this.value = '@' + value;
+            }
+        });
+    }
+    
+    if (linkedinInput) {
+        linkedinInput.addEventListener('blur', function() {
+            let value = this.value.trim();
+            if (value && !value.includes('linkedin.com') && !value.startsWith('http')) {
+                this.value = 'linkedin.com/in/' + value;
+            }
+        });
+    }
+    
+    if (githubInput) {
+        githubInput.addEventListener('blur', function() {
+            let value = this.value.trim();
+            if (value && !value.includes('github.com') && !value.startsWith('http')) {
+                this.value = 'github.com/' + value;
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
