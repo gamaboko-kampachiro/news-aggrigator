@@ -131,7 +131,7 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 # News API Configuration
-NEWS_API_KEY = 'c7e61ca24ef14a1395132666ce6c9637'
+NEWS_API_KEY = 'your_news_api'
 
 # Login URLs
 LOGIN_URL = '/accounts/login/'
